@@ -1,6 +1,7 @@
 import logging as log
 import re
 import tempfile
+import time
 import unicodedata
 import zipfile
 from pathlib import Path
@@ -9,9 +10,14 @@ import requests
 from tqdm import tqdm
 
 
-def download_to(url: str, to: Path):
+def download_to(
+    url: str,
+    to: Path,
+    headers: dict[str, str] | None = None,
+    retries: int = 5,
+):
     """
-    下载并缓存，如果读取到则跳过下载
+    下载并缓存，如果读取到则跳过下载。遇到 429 等临时错误会重试
     """
     if to.exists():
         log.info(f"文件已存在：{to}，跳过下载。")
@@ -19,8 +25,24 @@ def download_to(url: str, to: Path):
 
     # 下载文件
     log.info("开始下载文件...")
-    with requests.get(url, stream=True) as response:
-        response.raise_for_status()
+    for attempt in range(retries):
+        try:
+            response = requests.get(url, stream=True, headers=headers, timeout=60)
+            response.raise_for_status()
+            break
+        except (requests.HTTPError, requests.ConnectionError, requests.Timeout) as e:
+            if isinstance(e, requests.HTTPError) and e.response is not None:
+                e.response.close()
+                status = e.response.status_code
+            else:
+                status = None
+            if attempt == retries - 1 or (
+                status is not None and status not in (429, 500, 502, 503, 504)
+            ):
+                raise
+            log.warning(f"请求失败（{status or type(e).__name__}），{attempt + 1} 秒后重试。")
+            time.sleep(attempt + 1)
+    with response:
         total_size = int(response.headers.get("content-length", 0))
         with (
             open(to, "wb") as file,

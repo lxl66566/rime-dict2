@@ -5,9 +5,12 @@ from dataclasses import dataclass
 class Word:
     word: str
     spell: str
+    weight: int | None = None
 
     def __repr__(self):
-        return f"{self.word}\t{self.spell}"
+        if self.weight is None:
+            return f"{self.word}\t{self.spell}"
+        return f"{self.word}\t{self.spell}\t{self.weight}"
 
     def __str__(self):
         return self.__repr__()
