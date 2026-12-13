@@ -2,10 +2,11 @@ import logging as log
 from collections import defaultdict
 from pathlib import Path
 
+from ..utils import to_pinyin
 from ..utils.var import OUTPUT, frontmatter
 from ..word import Word
 from . import sources
-from .text import normalize, to_pinyin
+from .text import normalize
 
 NAME = "Mahjong"
 

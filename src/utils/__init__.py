@@ -7,7 +7,18 @@ import zipfile
 from pathlib import Path
 
 import requests
+from pypinyin import lazy_pinyin, load_phrases_dict
 from tqdm import tqdm
+
+# pypinyin 字级默认读音与常用词不符的词
+load_phrases_dict(
+    {
+        "大黄蜂": [["dà"], ["huáng"], ["fēng"]],
+        "长爪": [["cháng"], ["zhǎo"]],
+        "长针": [["cháng"], ["zhēn"]],
+        "风蚀长阶": [["fēng"], ["shí"], ["cháng"], ["jiē"]],
+    }
+)
 
 
 def download_to(
@@ -106,3 +117,19 @@ def keep_ascii(s):
     去除字符串中的非 ASCII 字符
     """
     return "".join(c for c in unicodedata.normalize("NFKD", s) if ord(c) < 128)
+
+
+def to_pinyin(term: str) -> str:
+    """
+    汉字转写为无声调拼音，ü 按普通字母处理
+    """
+    syllables = []
+    for syllable in lazy_pinyin(term):
+        ascii_letters = "".join(
+            c
+            for c in unicodedata.normalize("NFKD", syllable)
+            if c.isascii() and c.isalpha()
+        )
+        if ascii_letters:
+            syllables.append(ascii_letters)
+    return " ".join(syllables)

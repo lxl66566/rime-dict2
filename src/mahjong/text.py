@@ -1,9 +1,6 @@
 """Text helpers for mahjong terms."""
 
-import unicodedata
-
 from opencc import OpenCC
-from pypinyin import lazy_pinyin
 
 T2S = OpenCC("t2s")
 
@@ -17,17 +14,3 @@ def normalize(term: str) -> str:
     for old, new in VARIANTS.items():
         term = term.replace(old, new)
     return term
-
-
-def to_pinyin(term: str) -> str:
-    """转写为无声调拼音，ü 按普通字母处理"""
-    syllables = []
-    for syllable in lazy_pinyin(term):
-        ascii_letters = "".join(
-            c
-            for c in unicodedata.normalize("NFKD", syllable)
-            if c.isascii() and c.isalpha()
-        )
-        if ascii_letters:
-            syllables.append(ascii_letters)
-    return " ".join(syllables)

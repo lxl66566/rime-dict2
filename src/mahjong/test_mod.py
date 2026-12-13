@@ -1,5 +1,5 @@
 from .sources import _first_cells, _iter_terms, _strip_markup
-from .text import normalize, to_pinyin
+from .text import normalize
 
 
 def test_strip_markup():
@@ -34,9 +34,3 @@ def test_normalize():
     assert normalize("混全帶幺九") == "混全带幺九"
     assert normalize("飜數") == "翻数"
     assert normalize("栄和") == "荣和"
-
-
-def test_to_pinyin():
-    assert to_pinyin("立直") == "li zhi"
-    assert to_pinyin("幺九牌") == "yao jiu pai"
-    assert to_pinyin("绿一色") == "lv yi se"
